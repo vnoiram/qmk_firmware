@@ -7,8 +7,6 @@
 #ifdef TAPPING_TERM_PER_KEY
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
-        case LGUI_T(KC_X):
-        case LALT_T(KC_C):
 #ifdef TAP_DANCE_ENABLE
         // case TD_RESET:
         //     return TAPPING_TERM + 1050;
@@ -17,18 +15,19 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
         // case TD_LBRC:
         //     return TAPPING_TERM + 270;
 #endif
-            return TAPPING_TERM + 1350;
+        case LALT_T(KC_C):
+        case LGUI_T(KC_X):
+            return TAPPING_TERM + 45;
         case KC_BSLS:
             return TAPPING_TERM + 25;
         // case LT(_ALTMOVE,KC_BSPC):
-        case LCTL_T(KC_A):
         case LSFT_T(KC_Z):
+        case LCTL_T(KC_A):
         case LCTL_T(KC_ESC):
         case LT(_SFT,KC_SPC):
         case LT(_SPCL,KC_ESC):
-            return TAPPING_TERM - 85;
         case LT(_RNUM,KC_ENT):
-            return TAPPING_TERM - 90;
+            return TAPPING_TERM - 95;
         default:
             return TAPPING_TERM;
     }

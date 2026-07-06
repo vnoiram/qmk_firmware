@@ -1,5 +1,7 @@
 #include "vnoiram_bspc_combo.h"
-
+#ifdef MINE_AUTO_SHIFT_ENABLE
+#include "vnoiram_auto_shift.h"
+#endif
 
 typedef enum {
     BSPC_IDLE,
@@ -52,11 +54,21 @@ bool process_record_user_bspc_combo(uint16_t keycode, keyrecord_t *record) {
             if (bspc_state == BSPC_PENDING || bspc_state == BSPC_COMBO) {
                 // BSPC が先に押されていた → コンボ発火
                 bspc_state = BSPC_COMBO;
+#ifdef MINE_AUTO_SHIFT_ENABLE
+                // auto-shift 対象キーなら hold-detect に委譲（押下時は送出しない）
+                if (!process_record_user_auto_shift(combo_action, record)) {
+                    return false;
+                }
+#endif
                 tap_code16(combo_action);
                 return false;
             }
         } else {
             if (bspc_state == BSPC_COMBO) {
+#ifdef MINE_AUTO_SHIFT_ENABLE
+                // 対象キーなら release で hold 時間を見て送出（JTU変換込み）
+                process_record_user_auto_shift(combo_action, record);
+#endif
                 return false;  // コンボ中のパートナーリリースは消費
             }
         }

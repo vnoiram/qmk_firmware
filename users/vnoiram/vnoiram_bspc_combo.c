@@ -2,13 +2,27 @@
 #ifdef MINE_AUTO_SHIFT_ENABLE
 #include "vnoiram_auto_shift.h"
 #endif
+#ifdef MINE_SKK_ENABLE
+#include "vnoiram_skk.h"
+#endif
 
 typedef enum {
     BSPC_IDLE,
     BSPC_PENDING,     // BSPC 押下中、パートナー待ち
     BSPC_REGISTERED,  // BSPC ホールド中（キーリピート）
     BSPC_COMBO,       // コンボ発火済み、BSPC まだ押下中
+    BSPC_SKK_REPEAT,  // SKK追跡中のホールド: ファーム簡易リピート(OSリピート不可視対策)
 } bspc_state_t;
+
+// SKK統合: ホストへBSを出す直前にSKKの§9.3判定を通す。
+// false = SKKが消費(保留のサイレント破棄・▽脱出) → BSを送らない
+static inline bool bspc_skk_filter(void) {
+#ifdef MINE_SKK_ENABLE
+    return skk_filter_bspc();
+#else
+    return true;
+#endif
+}
 
 static bspc_state_t bspc_state = BSPC_IDLE;
 static uint16_t     bspc_timer = 0;
@@ -41,8 +55,9 @@ bool process_record_user_bspc_combo(uint16_t keycode, keyrecord_t *record) {
             bspc_state = BSPC_PENDING;
             bspc_timer = timer_read();
         } else {
-            if      (bspc_state == BSPC_PENDING)    tap_code(KC_BSPC);
+            if      (bspc_state == BSPC_PENDING)    { if (bspc_skk_filter()) tap_code(KC_BSPC); }
             else if (bspc_state == BSPC_REGISTERED) unregister_code(KC_BSPC);
+            // BSPC_SKK_REPEAT: 送出済み(簡易リピート中) → 停止のみ
             bspc_state = BSPC_IDLE;
         }
         return false;
@@ -54,6 +69,10 @@ bool process_record_user_bspc_combo(uint16_t keycode, keyrecord_t *record) {
             if (bspc_state == BSPC_PENDING || bspc_state == BSPC_COMBO) {
                 // BSPC が先に押されていた → コンボ発火
                 bspc_state = BSPC_COMBO;
+#ifdef MINE_SKK_ENABLE
+                // コンボ送出はSKKを通らない編集操作(§10外部操作) → 追跡クリア
+                skk_on_external_edit();
+#endif
 #ifdef MINE_AUTO_SHIFT_ENABLE
                 // auto-shift 対象キーなら hold-detect に委譲（押下時は送出しない）
                 if (!process_record_user_auto_shift(combo_action, record)) {
@@ -76,7 +95,7 @@ bool process_record_user_bspc_combo(uint16_t keycode, keyrecord_t *record) {
 
     // ---- 無関係キー ----
     if (record->event.pressed && bspc_state == BSPC_PENDING) {
-        tap_code(KC_BSPC);
+        if (bspc_skk_filter()) tap_code(KC_BSPC);
         bspc_state = BSPC_IDLE;
     }
 
@@ -85,7 +104,23 @@ bool process_record_user_bspc_combo(uint16_t keycode, keyrecord_t *record) {
 
 void bspc_combo_scan(void) {
     if (bspc_state == BSPC_PENDING && timer_elapsed(bspc_timer) > BSPC_COMBO_TIMEOUT) {
+#ifdef MINE_SKK_ENABLE
+        if (!skk_bspc_repeat_native()) {
+            // SKK追跡中: OSオートリピートは追跡から不可視なため、
+            // フィルタ経由の1発tapを SKK_BSPC_REPEAT_MS 間隔で繰り返す
+            if (bspc_skk_filter()) tap_code(KC_BSPC);
+            bspc_state = BSPC_SKK_REPEAT;
+            bspc_timer = timer_read();
+            return;
+        }
+#endif
         register_code(KC_BSPC);
         bspc_state = BSPC_REGISTERED;
     }
+#ifdef MINE_SKK_ENABLE
+    if (bspc_state == BSPC_SKK_REPEAT && timer_elapsed(bspc_timer) > SKK_BSPC_REPEAT_MS) {
+        if (bspc_skk_filter()) tap_code(KC_BSPC);
+        bspc_timer = timer_read();
+    }
+#endif
 }

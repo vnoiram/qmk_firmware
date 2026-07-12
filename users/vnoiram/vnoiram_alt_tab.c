@@ -5,6 +5,9 @@
 #include "print.h"
 #endif
 #include "vnoiram_alt_tab.h"
+#ifdef MINE_SKK_ENABLE
+#include "vnoiram_skk.h"
+#endif
 
 /* ---------------------------------------------------------------
  * ALT_TAB_ENABLE: flag-based implementation (original)
@@ -25,6 +28,10 @@ bool process_record_user_alt_tab(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case MY_ALT_TAB:
             if (record->event.pressed) {
+#ifdef MINE_SKK_ENABLE
+                // ウィンドウ切替はSKKを通らない外部操作(§10) → 追跡クリア(冪等)
+                skk_on_external_edit();
+#endif
                 if (!is_alt_tab_active) {
                     register_code(KC_LALT);
 #ifdef CONSOLE_ENABLE

@@ -199,7 +199,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 # SKK+AZIK (`vnoiram_skk.c`)
 
-`qmk_skk_azik_spec_v3.2.4.md`(リポジトリ直下)準拠の SKK 風入力+AZIK 拡張打鍵の翻訳レイヤ。
+`qmk_skk_azik_spec_v3.2.4.md`準拠の SKK 風入力+AZIK 拡張打鍵の翻訳レイヤ。
 無設定の MS-IME に標準ローマ字と標準操作キー(SPC/Enter/ESC/BS/F7/F8/F9)だけを送る。
 実装計画と仕様からの逸脱一覧はリポジトリ直下 `skk_implementation_plan.md` と
 `vnoiram_skk.c` 冒頭コメントを参照。

@@ -80,3 +80,9 @@ ifeq ($(strip $(BSPC_COMBO_ENABLE)), yes)
 	SRC += vnoiram_bspc_combo.c
 endif
 
+# SKK+AZIK
+ifeq ($(strip $(MINE_SKK_ENABLE)), yes)
+  OPT_DEFS += -DMINE_SKK_ENABLE
+	SRC += vnoiram_skk.c
+endif
+

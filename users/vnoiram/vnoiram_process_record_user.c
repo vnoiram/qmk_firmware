@@ -19,6 +19,9 @@
 #ifdef BSPC_COMBO_ENABLE
 #include "vnoiram_bspc_combo.h"
 #endif
+#ifdef MINE_SKK_ENABLE
+#include "vnoiram_skk.h"
+#endif
 #include "vnoiram_layer_enum.h"
 #ifdef CONSOLE_ENABLE
 #include "print.h"
@@ -56,6 +59,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 #ifdef MINE_LEADER_ENABLE
   if (process_record_user_leader(keycode, record) == false) {
+    return false;
+  }
+#endif
+
+// BSPC_COMBO/ALT_TAB より後、AUTO_SHIFT/JTU より前(SKKオン中は記号をSKKが消費)
+#ifdef MINE_SKK_ENABLE
+  if (process_record_user_skk(keycode, record) == false) {
     return false;
   }
 #endif

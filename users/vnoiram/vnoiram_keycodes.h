@@ -39,5 +39,8 @@ enum custom_keycodes {
   MY_WIN_FQUIT,
   MY_WIN_RECYCLE,
   MY_WIN_NOTE,
+#ifdef MINE_SKK_ENABLE
+  SKK_TOG,
+#endif
   VNOIRAM_SAFE_RANGE,
 };

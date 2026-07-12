@@ -22,12 +22,14 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
             return TAPPING_TERM + 25;
         // case LT(_ALTMOVE,KC_BSPC):
         case LSFT_T(KC_Z):
-        case LCTL_T(KC_A):
         case LCTL_T(KC_ESC):
-        case LT(_SFT,KC_SPC):
+        case LCTL_T(KC_A):
+            return TAPPING_TERM - 25;
         case LT(_SPCL,KC_ESC):
+            return TAPPING_TERM - 35;
+        case LT(_SFT,KC_SPC):
         case LT(_RNUM,KC_ENT):
-            return TAPPING_TERM - 95;
+            return TAPPING_TERM - 75;
         default:
             return TAPPING_TERM;
     }

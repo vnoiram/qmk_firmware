@@ -1,4 +1,5 @@
 #include "vnoiram_bspc_combo.h"
+#include "vnoiram_layer_enum.h"
 #ifdef MINE_AUTO_SHIFT_ENABLE
 #include "vnoiram_auto_shift.h"
 #endif
@@ -46,9 +47,25 @@ static uint16_t bspc_get_combo(uint16_t kc) {
     return 0;
 }
 
-bool process_record_user_bspc_combo(uint16_t keycode, keyrecord_t *record) {
+// bspc_combo_table.h に無いキーは LT(BSPC_FALLBACK_LAYER, KC_BSPC) 相当で解決する:
+// 現在のレイヤスタックに BSPC_FALLBACK_LAYER を重ねたと仮定し、
+// 高い方から見て最初に _______ でない層のキーコードを採用する(QMKのlayer_switch_get_layer相当)。
+static uint16_t bspc_resolve_action(uint16_t keycode, keyrecord_t *record) {
     uint16_t combo_action = bspc_get_combo(keycode);
+    if (combo_action) return combo_action;
+#ifdef BSPC_FALLBACK_LAYER
+    layer_state_t layers = (layer_state | default_layer_state) | ((layer_state_t)1 << BSPC_FALLBACK_LAYER);
+    for (int8_t i = MAX_LAYER - 1; i >= 0; i--) {
+        if (layers & ((layer_state_t)1 << i)) {
+            uint16_t action = keymap_key_to_keycode(i, record->event.key);
+            if (action != KC_TRNS) return action;
+        }
+    }
+#endif
+    return 0;
+}
 
+bool process_record_user_bspc_combo(uint16_t keycode, keyrecord_t *record) {
     // ---- BSPC ----
     if (keycode == KC_BSPC) {
         if (record->event.pressed) {
@@ -63,41 +80,45 @@ bool process_record_user_bspc_combo(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 
-    // ---- パートナーキー ----
-    if (combo_action) {
-        if (record->event.pressed) {
-            if (bspc_state == BSPC_PENDING || bspc_state == BSPC_COMBO) {
-                // BSPC が先に押されていた → コンボ発火
-                bspc_state = BSPC_COMBO;
-#ifdef MINE_SKK_ENABLE
-                // コンボ送出はSKKを通らない編集操作(§10外部操作) → 追跡クリア
-                skk_on_external_edit();
-#endif
-#ifdef MINE_AUTO_SHIFT_ENABLE
-                // auto-shift 対象キーなら hold-detect に委譲（押下時は送出しない）
-                if (!process_record_user_auto_shift(combo_action, record)) {
-                    return false;
-                }
-#endif
-                tap_code16(combo_action);
-                return false;
-            }
-        } else {
-            if (bspc_state == BSPC_COMBO) {
-#ifdef MINE_AUTO_SHIFT_ENABLE
-                // 対象キーなら release で hold 時間を見て送出（JTU変換込み）
-                process_record_user_auto_shift(combo_action, record);
-#endif
-                return false;  // コンボ中のパートナーリリースは消費
-            }
-        }
+    // BSPC 保留/コンボ中でなければコンボ判定は不要(通常タイピングを軽量に)
+    if (bspc_state != BSPC_PENDING && bspc_state != BSPC_COMBO) {
+        return true;
     }
 
-    // ---- 無関係キー ----
+    uint16_t combo_action = bspc_resolve_action(keycode, record);
+
+    // ---- パートナーキー(コンボ表 or フォールバックレイヤ) ----
+    if (combo_action) {
+        if (record->event.pressed) {
+            // BSPC が先に押されていた → コンボ発火
+            bspc_state = BSPC_COMBO;
+#ifdef MINE_SKK_ENABLE
+            // コンボ送出はSKKを通らない編集操作(§10外部操作) → 追跡クリア
+            skk_on_external_edit();
+#endif
+#ifdef MINE_AUTO_SHIFT_ENABLE
+            // auto-shift 対象キーなら hold-detect に委譲（押下時は送出しない）
+            if (!process_record_user_auto_shift(combo_action, record)) {
+                return false;
+            }
+#endif
+            tap_code16(combo_action);
+        } else if (bspc_state == BSPC_COMBO) {
+#ifdef MINE_AUTO_SHIFT_ENABLE
+            // 対象キーなら release で hold 時間を見て送出（JTU変換込み）
+            process_record_user_auto_shift(combo_action, record);
+#endif
+        }
+        return false;  // コンボ中のパートナー押下/リリースは消費
+    }
+
+#ifndef BSPC_FALLBACK_LAYER
+    // ---- 無関係キー(フォールバックレイヤ未設定時のみ: 従来どおりBSPCを送ってから素通し) ----
     if (record->event.pressed && bspc_state == BSPC_PENDING) {
         if (bspc_skk_filter()) tap_code(KC_BSPC);
         bspc_state = BSPC_IDLE;
     }
+#endif
 
     return true;
 }

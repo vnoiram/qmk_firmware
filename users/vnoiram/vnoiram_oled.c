@@ -3,13 +3,12 @@
 #include "quantum.h"
 #include "i2c_master.h"
 #include "vnoiram_oled.h"
+#include "vnoiram_font.h"
 #include "jtu_custom_keycodes.h"
 #include "lib/keyball/keyball.h"
 
 #define OLED_ADDR    (0x3C << 1)
 #define OLED_TIMEOUT 100
-
-extern const unsigned char font[] PROGMEM;
 
 static void ssd1306_set_pos(uint8_t page, uint8_t col) {
     uint8_t buf[4] = {
@@ -21,13 +20,17 @@ static void ssd1306_set_pos(uint8_t page, uint8_t col) {
     i2c_transmit(OLED_ADDR, buf, 4, OLED_TIMEOUT);
 }
 
+// font_glyphs は実際に描画する文字だけを持つ最小テーブル(gen_font.py生成)。
+// 未使用の文字が来ることは無い想定だが、見つからない場合は空白を送る。
 static void ssd1306_write_char(char c) {
-    uint8_t buf[7];
-    buf[0] = 0x40;
-    if (c == ' ') {
-        memset(&buf[1], 0, 6);
-    } else {
-        memcpy_P(&buf[1], font + ((uint8_t)c - 0x30) * 6, 6);
+    uint8_t buf[7] = {0x40, 0, 0, 0, 0, 0, 0};
+    if (c != ' ') {
+        for (uint8_t i = 0; i < FONT_GLYPH_COUNT; i++) {
+            if ((char)pgm_read_byte(&font_glyphs[i].c) == c) {
+                memcpy_P(&buf[1], font_glyphs[i].g, 6);
+                break;
+            }
+        }
     }
     i2c_transmit(OLED_ADDR, buf, 7, OLED_TIMEOUT);
 }

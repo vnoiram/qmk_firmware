@@ -21,3 +21,6 @@ bool skk_bspc_repeat_native(void);
 // 送出する直前に呼ぶ。§10 動作: 保留破棄+追跡全クリア、HENKAN/▼中は
 // prev_kana へ復帰。モード維持・IME 送出なし。冪等
 void skk_on_external_edit(void);
+
+// SKK が現在オン(SKK_TOGでオンにした状態、サブモードは問わない)かどうか
+bool skk_is_active(void);

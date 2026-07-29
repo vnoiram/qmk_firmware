@@ -6,6 +6,9 @@
 #endif
 #include "vnoiram_to_key.h"
 
+static uint16_t to_key_time_timer;
+static bool     to_key_time_enable;
+
 bool process_record_user_to_key(uint16_t keycode, keyrecord_t *record){
   switch (keycode) {
     case TO_KEY_TIME:

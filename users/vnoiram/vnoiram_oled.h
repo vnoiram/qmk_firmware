@@ -1,10 +1,7 @@
 #pragma once
-#include "quantum.h"
-#include "jtu_custom_keycodes.h"
-
-extern bool is_jtu_active;
-
 #ifdef MINE_OLED_ENABLE
+#include "quantum.h"
+
 void mine_oled_init(void);
 void mine_oled_render(void);
-#endif
+#endif /* MINE_OLED_ENABLE / OLED_ENABLE */

@@ -22,7 +22,8 @@ OUT_H = KEYMAP_DIR / "vnoiram_font.h"
 
 # vnoiram_oled.c の mine_oled_render() が実際に描画する文字("JTU 1/0", " CPI ", "00 DIV "+数字)。
 # space は ssd1306_write_char 側で特別扱い(常にゼロ埋め)のためここに含める必要はない。
-CHARS = "0123456789JTUCPIDV"
+#CHARS = "0123456789JTUCPIDV"
+CHARS = "0123456789JSCPIDV"
 
 # --- logofont.c の ASCII ブロック(0x20起点、6byte/行、連番)をパース ---
 lines = LOGOFONT.read_text(encoding='utf-8').splitlines()

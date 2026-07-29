@@ -506,6 +506,12 @@ void skk_on_external_edit(void) {
     if (skk_mode != SKK_OFF) skk_abandon();
 }
 
+
+// get skk mode on/off
+bool skk_is_active(void) {
+    return skk_mode != SKK_OFF;
+}
+
 /* ================================================================
  * 照合層 (§7.2, §7.3, §6.1)
  * ================================================================ */

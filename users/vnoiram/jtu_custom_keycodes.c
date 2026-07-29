@@ -5,7 +5,7 @@
 #include "print.h"
 #endif
 
-extern bool is_jtu_active;
+static bool is_jtu_active = false;
 
 typedef struct {
     uint16_t us_key;
@@ -88,4 +88,8 @@ bool process_record_user_jtu(uint16_t keycode, keyrecord_t *record) {
     }
 
     return true;
+}
+
+bool jtu_is_active(void) {
+    return is_jtu_active;
 }

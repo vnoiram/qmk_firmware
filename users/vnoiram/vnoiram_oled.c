@@ -3,6 +3,9 @@
 #include "quantum.h"
 #include "i2c_master.h"
 #include "vnoiram_oled.h"
+#ifdef MINE_SKK_ENABLE
+#include "vnoiram_skk.h"
+#endif
 #include "vnoiram_font.h"
 #include "jtu_custom_keycodes.h"
 #include "lib/keyball/keyball.h"
@@ -86,9 +89,11 @@ void mine_oled_render(void) {
 
     ssd1306_set_pos(0, 0);
     // "JTU ON " or "JTU OFF" — both 7 chars, same column width
-    ssd1306_write_str(is_jtu_active ? "JTU 1" : "JTU 0");
-    ssd1306_write_str(" CPI ");
+    ssd1306_write_str(jtu_is_active() ? "J 1" : "J 0");
+    ssd1306_write_str(skk_is_active() ? "S 1 " : "S 0 ");
+
     uint8_t cpi = keyball_get_cpi();
+    ssd1306_write_str(" CPI ");
     ssd1306_write_char('0' + cpi / 10);
     ssd1306_write_char('0' + cpi % 10);
     ssd1306_write_str("00 DIV ");
@@ -101,6 +106,9 @@ void mine_oled_render(void) {
 #include "quantum.h"
 #include "lib/oledkit/oledkit.h"
 #include "jtu_custom_keycodes.h"
+#ifdef MINE_SKK_ENABLE
+#include "vnoiram_skk.h"
+#endif
 #include "vnoiram_oled.h"
 #include "lib/keyball/keyball.h"
 
@@ -120,7 +128,8 @@ bool oled_task_user(void) {
 #endif /* MASTER_RIGHT / MASTER_LEFT */
 
 void oledkit_render_info_user(void) {
-    oled_write(is_jtu_active ? PSTR("JTU 1 ") : PSTR("JTU 0 "), false);
+    oled_write(jtu_is_active() ? PSTR("J 1 ") : PSTR("J 0 "), false);
+    oled_write(skk_is_active() ? PSTR("S 1 ") : PSTR("S 0 "), false);
 
     uint8_t cpi = keyball_get_cpi();
     oled_write_P(PSTR("CPI "), false);

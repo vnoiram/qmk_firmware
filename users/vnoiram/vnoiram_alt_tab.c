@@ -9,10 +9,15 @@
 #include "vnoiram_skk.h"
 #endif
 
+// ALT_TAB_ENABLE/ALT_TAB_BY_LAYER_ENABLE どちらの実装ブロックからも使うため無条件に定義
+static uint16_t my_alt_tab_timer;
+
 /* ---------------------------------------------------------------
  * ALT_TAB_ENABLE: flag-based implementation (original)
  * --------------------------------------------------------------- */
 #ifdef ALT_TAB_ENABLE
+
+static bool is_alt_tab_active = false;
 
 // void proc_alt_tab(keyrecord_t *record, uint16_t regist_keycode, bool is_end) {
 //     if (record->event.pressed) {

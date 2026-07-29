@@ -15,7 +15,11 @@ jobs:
     if: github.repository == 'qmk/qmk_firmware'
 
     steps:
+<<<<<<< HEAD
     - uses: actions/checkout@v6
+=======
+    - uses: actions/checkout@v7
+>>>>>>> refs/remotes/origin/master
       with:
         token: ${{ secrets.QMK_BOT_TOKEN }}
         fetch-depth: 0

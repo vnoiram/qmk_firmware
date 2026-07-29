@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:keyboards/trnthsn/e8ghtyneo/mcuconf.h
 /* Copyright 2025 Tyson.Keebs
+========
+/* Copyright 2020 QMK
+>>>>>>>> refs/remotes/origin/master:keyboards/mode/m65v2/mcuconf.h
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,5 +22,10 @@
 
 #include_next <mcuconf.h>
 
+<<<<<<<< HEAD:keyboards/trnthsn/e8ghtyneo/mcuconf.h
 #undef STM32_SPI_USE_SPI2
 #define STM32_SPI_USE_SPI2 TRUE
+========
+#undef STM32_PWM_USE_TIM1
+#define STM32_PWM_USE_TIM1 TRUE
+>>>>>>>> refs/remotes/origin/master:keyboards/mode/m65v2/mcuconf.h

@@ -359,7 +359,11 @@ __EOT__
             *gentoo*)
                 echo "It will also install the following system packages using 'emerge':" >&2
                 print_package_manager_deps_and_delay
+<<<<<<< HEAD
                 $(nsudo) emerge-webrsync
+=======
+                $(nsudo) emaint sync
+>>>>>>> refs/remotes/origin/master
                 $(nsudo) emerge --noreplace --ask=n $(get_package_manager_deps | tr ' ' '\n') || signal_execution_failure
                 exit_if_execution_failed
                 ;;

@@ -30,7 +30,11 @@ jobs:
     container: ghcr.io/qmk/qmk_cli
 
     steps:
+<<<<<<< HEAD
     - uses: actions/checkout@v6
+=======
+    - uses: actions/checkout@v7
+>>>>>>> refs/remotes/origin/master
       with:
         fetch-depth: 1
 

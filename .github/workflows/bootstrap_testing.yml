@@ -99,11 +99,7 @@ jobs:
                   zypper --non-interactive install sudo git shadow findutils tar  # findutils=xargs
                   ;;
                 *gentoo*)
-<<<<<<< HEAD
-                  emerge-webrsync
-=======
                   emaint sync
->>>>>>> refs/remotes/origin/master
                   emerge --noreplace --ask=n sudo dev-vcs/git shadow findutils  # findutils=xargs
                   ;;
                 *archlinux*|*cachyos*|*manjaro*)
@@ -127,11 +123,7 @@ jobs:
           echo 'Defaults secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"' >> /etc/sudoers
 
       - name: Checkout repository
-<<<<<<< HEAD
-        uses: actions/checkout@v6
-=======
         uses: actions/checkout@v7
->>>>>>> refs/remotes/origin/master
         with:
           fetch-depth: 1
           submodules: recursive
@@ -209,11 +201,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-<<<<<<< HEAD
-        uses: actions/checkout@v6
-=======
         uses: actions/checkout@v7
->>>>>>> refs/remotes/origin/master
         with:
           fetch-depth: 1
           submodules: recursive
@@ -270,11 +258,7 @@ jobs:
             git:
 
       - name: Checkout repository
-<<<<<<< HEAD
-        uses: actions/checkout@v6
-=======
         uses: actions/checkout@v7
->>>>>>> refs/remotes/origin/master
         with:
           fetch-depth: 1
           submodules: recursive

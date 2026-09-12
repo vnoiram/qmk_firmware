@@ -197,6 +197,28 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 ---
 
+# Mouse Guard (`vnoiram_mouse_guard.c`)
+
+タイプ直後のトラックボール誤操作を抑制するガード。
+有効化したキーマップでは、通常キー押下から一定時間、トラックボール移動・スクロール・マウスボタン・Keyball のスクロールモード操作をホストへ送らない。
+
+## 有効化
+
+- キーマップの `rules.mk` に `MINE_MOUSE_GUARD_ENABLE = yes`
+- ガード時間は既定 `500ms`
+- 変更する場合はキーマップ側の `config.h` に `#define MINE_MOUSE_GUARD_MS 300` のように指定する
+
+## ガード対象
+
+- トラックボールの `x/y` 移動
+- スクロールモード中の `h/v` スクロール
+- `MS_*` / `MS_BTN*`
+- `SCRL_TO` / `SCRL_MO` / `SCRL_DVI` / `SCRL_DVD`
+
+リリースイベントは止めないため、押下済みのマウスボタンや `SCRL_MO` が stuck しにくい。
+
+---
+
 # SKK+AZIK (`vnoiram_skk.c`)
 
 ** TESTED VERSION EXPERIMENTAL FEATURES **

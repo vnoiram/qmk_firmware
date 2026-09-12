@@ -61,6 +61,12 @@ ifeq ($(strip $(POINTING_DEVICE_AUTO_MOUSE_ENABLE)), yes)
 	# SRC += vnoiram_auto_mouse_layer.c
 endif
 
+# MINE_MOUSE_GUARD
+ifeq ($(strip $(MINE_MOUSE_GUARD_ENABLE)), yes)
+  OPT_DEFS += -DMINE_MOUSE_GUARD_ENABLE
+	SRC += vnoiram_mouse_guard.c
+endif
+
 # TAP_DANCE
 ifeq ($(strip $(TAP_DANCE_ENABLE)), yes)
   # Include my fancy rgb functions source here
@@ -85,4 +91,3 @@ ifeq ($(strip $(MINE_SKK_ENABLE)), yes)
   OPT_DEFS += -DMINE_SKK_ENABLE
 	SRC += vnoiram_skk.c
 endif
-

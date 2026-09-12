@@ -22,6 +22,9 @@
 #ifdef MINE_SKK_ENABLE
 #include "vnoiram_skk.h"
 #endif
+#ifdef MINE_MOUSE_GUARD_ENABLE
+#include "vnoiram_mouse_guard.h"
+#endif
 #include "vnoiram_layer_enum.h"
 #ifdef CONSOLE_ENABLE
 #include "print.h"
@@ -36,6 +39,13 @@ bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #ifdef CONSOLE_ENABLE
   uprintf("KL: kc: 0x%04X, col: %2u, row: %2u, pressed: %u, time: %5u, int: %u, count: %u\n", keycode, record->event.key.col, record->event.key.row, record->event.pressed, record->event.time, record->tap.interrupted, record->tap.count);
+#endif
+
+// need early: block mouse-related keycodes before keymap/keyball handlers
+#ifdef MINE_MOUSE_GUARD_ENABLE
+  if (vnoiram_mouse_guard_process_record(keycode, record) == false) {
+    return false;
+  }
 #endif
 
 // need first!!

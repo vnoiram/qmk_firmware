@@ -1,12 +1,19 @@
 #pragma once
-#include "lib/keyball/keyball.h"
+// keyball 以外(corne 等)でも使えるよう、keyball ライブラリがある場合だけ取り込む
+#if __has_include("lib/keyball/keyball.h")
+#  include "lib/keyball/keyball.h"
+#  define VNOIRAM_KEYCODE_BASE KEYBALL_SAFE_RANGE
+#else
+#  include "quantum.h"
+#  define VNOIRAM_KEYCODE_BASE SAFE_RANGE
+#endif
 
 enum custom_keycodes {
-  // CTRL_J = KEYBALL_SAFE_RANGE,
+  // CTRL_J = VNOIRAM_KEYCODE_BASE,
   // MY_SPACE,
   // MY_RESET,
 #if defined(ALT_TAB_ENABLE) || defined(ALT_TAB_BY_LAYER_ENABLE)
-  MY_ALT_TAB = KEYBALL_SAFE_RANGE,
+  MY_ALT_TAB = VNOIRAM_KEYCODE_BASE,
 #ifdef JTU_ENABLE
   JTU_TOGGLE,
 #endif
@@ -22,13 +29,13 @@ enum custom_keycodes {
   // ALT_TAB_ENT,
   // ALT_TAB_ESC,
 #ifdef JTU_ENABLE
-  JTU_TOGGLE = KEYBALL_SAFE_RANGE,
+  JTU_TOGGLE = VNOIRAM_KEYCODE_BASE,
 #ifdef TO_KEY_ENABLE
   TO_KEY_TIME,
 #endif
 #else
 #ifdef TO_KEY_ENABLE
-  TO_KEY_TIME = KEYBALL_SAFE_RANGE,
+  TO_KEY_TIME = VNOIRAM_KEYCODE_BASE,
 #endif
 #endif
 #endif

@@ -340,3 +340,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 - 出力は `{ char c; unsigned char g[6]; }` の構造体配列(`font_glyphs[]`、PROGMEM)。`vnoiram_oled.c` 側は `c` を線形探索して一致したグリフを送出する(該当文字が無い場合は安全側で空白を送る)。文字数が少ないうちは、密な配列+直接インデックスより線形探索の方がテーブルサイズで有利(現状18文字で258B→126Bに削減)。
 - `logofont.c` にある Keyball ロゴ(`0x80`〜`0xAF`)や特殊文字(`0xB0`〜`0xC3`)はこのスクリプトの解析範囲外。それらが必要になった場合はスクリプトの `LOGOFONT` パース部分を拡張すること。
 - 表示内容(`vnoiram_oled.c` の `mine_oled_render()`)を変更して新しい文字が必要になったら、`vnoiram_oled.c` 側のロジックは触らず `CHARS` を編集して再実行するだけでよい。
+
+# keyball 以外のキーボードで使う
+
+`vnoiram_keycodes.h` は `lib/keyball/keyball.h` が見つかる場合だけ keyball ライブラリを取り込み、カスタムキーコードを `KEYBALL_SAFE_RANGE` から割り当てます。見つからない場合(corne など)は `SAFE_RANGE` から割り当てるため、keyball 固有機能(トラックボール、OLED、マウスガード等)を無効にすればそのまま使えます。
+
+例: corne (foostan/kbd_firmware の `keyboards/crkbd/qmk/qmk_firmware/keymaps/vnoiram`)
+
+```sh
+qmk compile -kb crkbd_foostan/rev4_1/standard -km vnoiram
+```

@@ -199,10 +199,10 @@ def convert_from_hex_to_uf2(buf):
                 addr += 1
                 i += 1
     numblocks = len(blocks)
-    resfile = b""
-    for i in range(0, numblocks):
-        resfile += blocks[i].encode(i, numblocks)
-    return resfile
+    resfile = bytearray()
+    for index, block in enumerate(blocks):
+        resfile.extend(block.encode(index, numblocks))
+    return bytes(resfile)
 
 def to_str(b):
     return b.decode("utf-8")

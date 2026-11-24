@@ -14,6 +14,9 @@
 
 #include QMK_KEYBOARD_H
 #include "vnoiram_skk.h"
+#ifdef SKK_NATIVE_ENABLE
+#    include "skk_native.h"
+#endif
 #ifdef JTU_ENABLE
 #include "jtu_custom_keycodes.h"
 #endif
@@ -503,12 +506,18 @@ static void skk_abandon(void) {
 }
 
 void skk_on_external_edit(void) {
+#ifdef SKK_NATIVE_ENABLE
+    if (skk_native_is_active()) skk_native_cancel();
+#endif
     if (skk_mode != SKK_OFF) skk_abandon();
 }
 
 
 // get skk mode on/off
 bool skk_is_active(void) {
+#ifdef SKK_NATIVE_ENABLE
+    if (skk_native_is_active()) return true;
+#endif
     return skk_mode != SKK_OFF;
 }
 
@@ -1092,10 +1101,44 @@ bool process_record_user_skk(uint16_t keycode, keyrecord_t *record) {
 
     // 2. SKK_TOG(全モード共通、OFF中も有効)
     if (keycode == SKK_TOG) {
+#ifdef SKK_NATIVE_ENABLE
+        if (skk_native_is_active()) {
+            skk_native_set_active(false);
+            skk_suppress_set(record);
+            return false;
+        }
+        if (get_mods() & MOD_MASK_SHIFT) {
+            if (skk_mode != SKK_OFF) skk_handle_tog();
+            skk_native_set_active(true);
+            skk_suppress_set(record);
+            return false;
+        }
+#endif
         skk_handle_tog();
         skk_suppress_set(record);
         return false;
     }
+#ifdef SKK_NATIVE_ENABLE
+    if (skk_native_is_active()) {
+        uint8_t mods = 0;
+        uint16_t base = skk_normalize(keycode, record, &mods);
+        if (base == KC_NO) return true;
+        char input = skk_identify(base, mods);
+        if (mods == SKK_M_SFT && base >= KC_A && base <= KC_Z) {
+            input = (char)('A' + base - KC_A);
+        }
+        if (!skk_native_process(base, mods, input)) {
+            if (skk_is_external(base, mods) || base == QK_UNICODE_MODE_NEXT ||
+                (base >= KC_RGHT && base <= KC_UP) || base == KC_HOME ||
+                base == KC_END || base == KC_DEL) {
+                skk_native_cancel();
+            }
+            return true;
+        }
+        skk_suppress_set(record);
+        return false;
+    }
+#endif
     if (skk_mode == SKK_OFF) return true;
 
     // 3. 正規化

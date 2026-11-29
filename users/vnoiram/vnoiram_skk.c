@@ -15,7 +15,7 @@
 #include QMK_KEYBOARD_H
 #include "vnoiram_skk.h"
 #ifdef SKK_NATIVE_ENABLE
-#    include "skk_native.h"
+#    include "vnoiram_skk_native.h"
 #endif
 #ifdef JTU_ENABLE
 #include "jtu_custom_keycodes.h"

@@ -91,3 +91,16 @@ ifeq ($(strip $(MINE_SKK_ENABLE)), yes)
   OPT_DEFS += -DMINE_SKK_ENABLE
 	SRC += vnoiram_skk.c
 endif
+
+ifeq ($(strip $(SKK_NATIVE_ENABLE)),yes)
+    ifneq ($(strip $(MINE_SKK_ENABLE)),yes)
+        $(error SKK_NATIVE_ENABLE requires MINE_SKK_ENABLE=yes)
+    endif
+    OPT_DEFS += -DSKK_NATIVE_ENABLE
+    SRC += vnoiram_skk_native.c
+    ifneq ($(strip $(SKK_NATIVE_DICTIONARY)),)
+        OPT_DEFS += -DSKK_NATIVE_DICTIONARY=$(abspath $(SKK_NATIVE_DICTIONARY))
+    endif
+    UNICODE_ENABLE = yes
+    SRC += vnoiram_skk_native_unicode.c
+endif

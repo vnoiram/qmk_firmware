@@ -236,6 +236,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
   再生成はリポジトリ直下の gen.py → gen3.py → gen4.py → gen2b.py(要 corvusskk の config.xml、スクリプト内のパス調整)
   その他のSKKからの移植の場合は自前でスクリプトを実装してください。
 
+通常の `MINE_SKK_ENABLE = yes` 構成はホストの MS-IME を使い、QMK Unicode は不要。
+内蔵辞書と Unicode 送信を追加する場合だけ、同じキーマップの `rules.mk` に
+`SKK_NATIVE_ENABLE = yes` を設定する。SKK がオフのとき、`SKK_TOG` 単独で従来方式、
+Shift と同時押しで内蔵辞書方式になる。どちらも `SKK_TOG` で終了する。
+内蔵辞書エンジンは `vnoiram_skk_native.c`、Unicode 送信は `vnoiram_skk_native_unicode.c` にある。
+辞書を使う場合は `skk_native/generate_skk.py` で生成したヘッダーを
+`SKK_NATIVE_DICTIONARY` に指定する。基板のフラッシュ容量に合わせた設定はキーマップ側で行う。
+
 ## モード操作キー(既定値、config.h で変更可)
 
 **これ以外の組み合わせの場合、既存の機能との競合が懸念されます。必ず設定/ファームウェアのバックアップ の上、正常に機能するかどうかを確認し、必要に応じてパッチを当ててください。**

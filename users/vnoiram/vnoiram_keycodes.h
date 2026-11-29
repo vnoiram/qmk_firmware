@@ -2,10 +2,14 @@
 // keyball 以外(corne 等)でも使えるよう、keyball ライブラリがある場合だけ取り込む
 #if __has_include("lib/keyball/keyball.h")
 #  include "lib/keyball/keyball.h"
-#  define VNOIRAM_KEYCODE_BASE KEYBALL_SAFE_RANGE
+#  ifndef VNOIRAM_KEYCODE_BASE
+#    define VNOIRAM_KEYCODE_BASE KEYBALL_SAFE_RANGE
+#  endif
 #else
 #  include "quantum.h"
-#  define VNOIRAM_KEYCODE_BASE SAFE_RANGE
+#  ifndef VNOIRAM_KEYCODE_BASE
+#    define VNOIRAM_KEYCODE_BASE SAFE_RANGE
+#  endif
 #endif
 
 enum custom_keycodes {
